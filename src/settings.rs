@@ -46,6 +46,7 @@ plugins! {
     no_reply_mention "NoReplyMention" ["Chat", "Notifications"] true "Disables reply pings by default";
     no_track "NoTrack" [] true restart "Disable Discord's tracking (analytics/'science'), metrics and Sentry crash reporting";
     no_unblock_to_jump "NoUnblockToJump" ["Utility"] true restart "Allows you to jump to messages of blocked or ignored users and likely spammers without unblocking them";
+    override_forum_defaults "OverrideForumDefaults" ["Servers", "Organisation", "Customisation"] false "Allows you to override default forum layout/sort order. you can still change it on a per-channel basis";
     permission_free_will "PermissionFreeWill" ["Servers", "Roles"] true restart "Disables the client-side restrictions for channel permission management.";
     phoenix_access "PhoenixAccess" ["Client"] true restart "Opens the native client on accounts outside its rollout. Changes nothing if yours is in it.";
     platform_indicators "PlatformIndicators" ["Appearance"] true "Adds platform indicators (Desktop, Mobile, Web...) to users";
@@ -143,6 +144,8 @@ pub const OPTIONS: &[Opt] = &[
     opt("logger_ignore_servers", "message_logger", "Ignore Guilds", Kind::Ids, "Comma-separated list of guild IDs to ignore"),
     opt("disable_analytics", "no_track", "Disable Analytics", Kind::Switch, "Block Discord's tracking analytics"),
     opt("allow_badge_tracking", "no_track", "Allow Badge Tracking", Kind::Switch, "Still send the events needed for badges to track your progress (eg: hours played, hours streamed)"),
+    opt("default_layout", "override_forum_defaults", "Default Layout", Kind::Choice(&[("1", "List"), ("2", "Gallery")]), "Which layout to use as default"),
+    opt("default_sort_order", "override_forum_defaults", "Default Sort Order", Kind::Choice(&[("0", "Recently Active"), ("1", "Date Posted")]), "Which sort order to use as default"),
     opt("free_will_lockout", "permission_free_will", "Lockout", Kind::Switch, "Bypass the permission lockout prevention (\"Pretty sure you don't want to do this\")"),
     opt("free_will_onboarding", "permission_free_will", "Onboarding", Kind::Switch, "Bypass the onboarding requirements (\"Making this change will make your server incompatible [...]\")"),
     opt("platform_in_list", "platform_indicators", "List", Kind::Switch, "Show indicators in the member list"),
@@ -210,6 +213,8 @@ pub struct Settings {
     pub names_in_replies: bool,
     pub timer_format: String,
     pub timer_in_card: bool,
+    pub default_layout: u32,
+    pub default_sort_order: u32,
     pub channel_filter: String,
     pub show_mode: String,
     pub platform_in_list: bool,
@@ -318,6 +323,7 @@ impl Default for Settings {
         Self {
             anonymise_method: "random".into(), anonymise_length: 7, anonymise_name: "image".into(), silent_typing_except: vec![],
             plugins: Default::default(), favorites: vec![], name_mode: "user-nick".into(), friend_nicknames: "dms".into(), display_names: false, names_in_replies: false, timer_format: "stopwatch".into(), timer_in_card: true, original_images_in_chat: false, count_in_tooltip: true, count_in_list: true, voice_activity: true, role_chat_mentions: true, role_member_list: true, role_voice_users: true, role_reactors_list: true, role_poll_results: true, role_messages: false, role_message_saturation: 30, show_timeouts: true, show_invites_paused: true, show_mod_view: true, delete_style: "text".into(), log_deletes: true, collapse_deleted: false, log_edits: true, log_attachments: true, inline_edits: true, logger_ignore_bots: true, logger_ignore_self: false,
+            default_layout: 1, default_sort_order: 0,
             channel_filter: "all".into(), show_mode: "lock".into(), platform_in_list: true, platform_in_messages: true, platform_as_badges: true, color_mobile_indicator: true, voice_in_profile: true, voice_in_member_list: true, voice_in_messages: true, typing_mode: "both".into(), typing_in_current_channel: true, typing_in_muted_channels: false, typing_by_ignored_users: false, typing_by_blocked_users: false,
             logger_ignore_users: vec![], logger_ignore_channels: vec![], logger_ignore_servers: vec![],
             click_to_delete: true, click_to_edit: true, click_to_reply: true, click_needs_modifier: false, fake_nitro_emojis: true, fake_nitro_stickers: true,
